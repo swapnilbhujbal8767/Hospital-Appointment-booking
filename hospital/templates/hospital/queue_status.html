@@ -1,0 +1,50 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Queue Status{% endblock %}
+
+{% block content %}
+<div class="section-card p-4 mb-4">
+    <div class="card-header">
+        <h4 class="mb-0">Queue Status</h4>
+        <p class="text-muted mb-0">Check the live progress for your appointment.</p>
+    </div>
+</div>
+
+{% if appointments %}
+    <div class="row g-4">
+        {% for item in appointments %}
+            <div class="col-lg-6">
+                <div class="doctor-card p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="doctor-name">{{ item.appointment.doctor.name }}</h5>
+                            <p class="text-muted mb-1">{{ item.appointment.doctor.department }}</p>
+                        </div>
+                        <span class="badge bg-secondary">Token #{{ item.appointment.token_number }}</span>
+                    </div>
+                    <div class="row text-muted mb-3">
+                        <div class="col-6">
+                            <p class="small mb-1">Active Token</p>
+                            <h5 class="mb-0">{{ item.current_token }}</h5>
+                        </div>
+                        <div class="col-6">
+                            <p class="small mb-1">Waiting</p>
+                            <h5 class="mb-0">{{ item.patients_ahead }}</h5>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-4" style="background: rgba(37, 99, 235, 0.05);">
+                        <p class="mb-1 text-uppercase text-muted small">Estimated Wait Time</p>
+                        <h4 class="mb-0">{{ item.estimated_wait }} mins</h4>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="section-card p-4 text-center">
+        <h5 class="mb-2">No appointments in queue</h5>
+        <p class="text-muted">Once you book an appointment, your queue status will appear here.</p>
+        <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg mt-3">Book Appointment</a>
+    </div>
+{% endif %}
+{% endblock %}

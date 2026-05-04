@@ -1,0 +1,57 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="register-page d-flex align-items-start justify-content-center pt-2 pb-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="auth-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h3 class="mb-1">Patient Registration</h3>
+                        <p class="text-muted mb-0">Create your account to book appointments and track tokens.</p>
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                            {{ form.username }}
+                            {{ form.username.errors }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                            <div class="input-group">
+                                {{ form.password1 }}
+                                <button type="button" class="btn btn-outline-secondary toggle-password rounded-end" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            {{ form.password1.errors }}
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100">Register</button>
+                        </div>
+                    </form>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const toggleButton = document.querySelector('.toggle-password');
+                            const passwordField = document.querySelector('#{{ form.password1.id_for_label }}');
+                            if (!toggleButton || !passwordField) return;
+
+                            toggleButton.addEventListener('click', function () {
+                                const isPassword = passwordField.type === 'password';
+                                passwordField.type = isPassword ? 'text' : 'password';
+                                const icon = this.querySelector('i');
+                                icon.classList.toggle('bi-eye');
+                                icon.classList.toggle('bi-eye-slash');
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

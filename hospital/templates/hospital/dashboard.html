@@ -1,0 +1,94 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="section-card p-4">
+            <div class="card-header">
+                <h4 class="mb-0">Welcome back, {{ user.username|title }}</h4>
+                <p class="text-muted mb-0">Here are your upcoming appointments and queue details.</p>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 stat-cards-row">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-card-inner">
+                                <p class="stat-label">Appointments</p>
+                                <div class="stat-value">{{ upcoming_appointments|length }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-card-inner">
+                                <p class="stat-label">Next Action</p>
+                                <div class="stat-value">{% if upcoming_appointments %}Book More{% else %}Book Now{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-card-inner">
+                                <p class="stat-label">Queue Status</p>
+                                <div class="stat-value">Live</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="section-card p-4 h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-3">
+                <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+                <a href="{% url 'hospital:queue_status' %}" class="btn btn-outline-primary btn-lg"><i class="bi bi-list-ol me-2"></i>View Queue</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Your Appointments</h3>
+{% if upcoming_appointments %}
+    <div class="row g-4">
+        {% for appointment in upcoming_appointments %}
+            <div class="col-md-6">
+                <div class="doctor-card p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="doctor-name">{{ appointment.doctor.name }}</h5>
+                            <p class="text-muted mb-1">{{ appointment.doctor.department }}</p>
+                            <span class="badge badge-status bg-info text-white">{{ appointment.get_status_display }}</span>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-1 text-muted">Token</p>
+                            <h3 class="mb-0">#{{ appointment.token_number }}</h3>
+                        </div>
+                    </div>
+                    <div class="row text-muted">
+                        <div class="col-6">
+                            <p class="mb-1 small">Date</p>
+                            <p>{{ appointment.date }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="mb-1 small">Time</p>
+                            <p>{{ appointment.time|date:"g:i A" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="section-card p-4 text-center">
+        <h5 class="mb-3">No upcoming appointments yet</h5>
+        <p class="text-muted">Book a new appointment to generate your token and view queue progress.</p>
+        <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary">Book Appointment</a>
+    </div>
+{% endif %}
+{% endblock %}

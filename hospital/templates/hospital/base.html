@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Token Management{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'hospital/style.css' %}">
+</head>
+<body class="hospital-app">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'hospital:home' %}">Hospital TMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if not user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'hospital:home' %}">Home</a>
+                        </li>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'hospital:admin_panel' %}">Admin Panel</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'hospital:dashboard' %}">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'hospital:book_appointment' %}">Book Appointment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'hospital:queue_status' %}">Queue Status</a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'hospital:login' %}">Patient Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'hospital:admin_login' %}">Admin Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'hospital:register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+                {% if user.is_authenticated %}
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'hospital:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                        </li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Tab-based session management to prevent session conflicts across tabs
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = "{{ user.username }}";
+            const isStaff = {{ user.is_staff|lower }};
+            const isAuthenticated = {{ user.is_authenticated|lower }};
+            
+            // Get stored session info from sessionStorage (per-tab)
+            const storedSession = sessionStorage.getItem('tab_session');
+            
+            if (isAuthenticated) {
+                // Store current user info in sessionStorage for this tab
+                const sessionInfo = JSON.stringify({
+                    username: currentUser,
+                    is_staff: isStaff,
+                    timestamp: Date.now()
+                });
+                sessionStorage.setItem('tab_session', sessionInfo);
+            } else {
+                // User is logged out
+                sessionStorage.removeItem('tab_session');
+                
+                // Check if another tab logged in (storedSession exists but server says logged out)
+                if (storedSession) {
+                    const previousSession = JSON.parse(storedSession);
+                    // Another tab logged out, so clear this tab's session
+                    sessionStorage.removeItem('tab_session');
+                }
+            }
+            
+            // Check for session mismatch (another tab changed the login state)
+            if (storedSession) {
+                try {
+                    const previousSession = JSON.parse(storedSession);
+                    
+                    // If logged in before but logged out now (different tab logged in as different user)
+                    if (!isAuthenticated) {
+                        // Redirect to home
+                        window.location.href = "{% url 'hospital:home' %}";
+                        return;
+                    }
+                    
+                    // If user changed (someone logged in as different user in another tab)
+                    if (previousSession.username !== currentUser) {
+                        // Redirect to home
+                        window.location.href = "{% url 'hospital:home' %}";
+                        return;
+                    }
+                    
+                    // If staff status changed
+                    if (previousSession.is_staff !== isStaff) {
+                        // Redirect to home
+                        window.location.href = "{% url 'hospital:home' %}";
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Error parsing session:', e);
+                }
+            }
+        });
+        
+        // Store session when logout is clicked
+        document.addEventListener('click', function(e) {
+            const logoutLink = e.target.closest('a[href*="logout"]');
+            if (logoutLink) {
+                sessionStorage.removeItem('tab_session');
+            }
+        });
+    </script>
+</body>
+</html>

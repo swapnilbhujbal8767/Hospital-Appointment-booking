@@ -1,0 +1,95 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Home - Hospital Token Management{% endblock %}
+
+{% block content %}
+<div class="hero-section mb-5">
+    <div class="row align-items-start align-items-lg-center">
+        <div class="col-lg-7">
+            <span class="badge bg-primary mb-3">Smart Queue & Token System</span>
+            <h1>Manage appointments faster with live queue tracking</h1>
+            <p>Book appointments, get token updates, and view estimated wait time for your doctor in one responsive dashboard.</p>
+            <div class="d-flex gap-3 flex-wrap">
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'hospital:register' %}" class="btn btn-primary btn-lg">Register</a>
+                    <a href="{% url 'hospital:login' %}" class="btn btn-outline-primary btn-lg">Login</a>
+                {% else %}
+                    <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg">Book Appointment</a>
+                    <a href="{% url 'hospital:dashboard' %}" class="btn btn-outline-primary btn-lg">Go to Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="stat-card p-4">
+                <div class="mb-4">
+                    <h5 class="mb-1">Current Queue Overview</h5>
+                    <p class="text-muted mb-0">Live token tracking for all doctors</p>
+                </div>
+                <div class="queue-grid">
+                    {% for queue in queues %}
+                        <div class="queue-card">
+                            <div class="queue-card-specialty text-muted small mb-2">{{ queue.doctor.department }}</div>
+                            <div class="queue-card-name mb-3">{{ queue.doctor.name }}</div>
+                            <div class="queue-card-token-section">
+                                <div class="queue-card-token">{{ queue.current_token }}</div>
+                                <div class="queue-card-label">Active Token</div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No queue data available yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row gy-4">
+    <div class="col-lg-8">
+        <div class="section-card p-4">
+            <div class="card-header">
+                <h5 class="mb-0">Doctor Availability</h5>
+
+            </div>
+            
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for doctor in doctors %}
+                        <div class="col-md-6">
+                            <div class="doctor-card p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="text-muted small">{{ doctor.department }}</div>
+                                        <h5 class="doctor-name mb-1">{{ doctor.name }}</h5>
+                                    </div>
+                                    <span class="badge bg-{{ doctor.is_available|yesno:'success,danger' }}">{{ doctor.is_available|yesno:'Available,Offline' }}</span>
+                                </div>
+                                <p class="mb-0 small text-muted">Average consultation time: {{ doctor.avg_consultation_time }} mins</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="section-card p-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+                        <a href="{% url 'hospital:queue_status' %}" class="btn btn-outline-primary btn-lg"><i class="bi bi-list-ol me-2"></i>View Queue Status</a>
+                        <a href="{% url 'hospital:dashboard' %}" class="btn btn-outline-secondary btn-lg"><i class="bi bi-speedometer2 me-2"></i>My Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'hospital:login' %}?next={% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+                        <a href="{% url 'hospital:login' %}?next={% url 'hospital:queue_status' %}" class="btn btn-outline-primary btn-lg"><i class="bi bi-list-ol me-2"></i>View Queue Status</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

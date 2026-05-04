@@ -1,0 +1,29 @@
+{% extends 'food/base.html' %}
+
+{% block body %}
+
+<div class="container mt-4">
+  {% for i in items %}
+    <div class="row mb-4 align-items-center">
+
+      <div class="col-md-3">
+        <img class="img-fluid card" height="150px" src="{{ i.imag }}">
+      </div>
+
+      <div class="col-md-4">
+        <h4>{{ i.name }}</h4>
+        <p>{{ i.description }}</p>
+        <p><strong>₹{{ i.price }}</strong></p>
+      </div>
+
+      <div class="col-md-2">
+        <a href="{% url 'food:details' i.id %}" class="btn btn-success">
+          View Details
+        </a>
+      </div>
+
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
