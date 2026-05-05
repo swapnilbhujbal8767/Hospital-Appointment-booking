@@ -33,7 +33,7 @@
                     <tr>
                         <td>{{ doctor.name }}</td>
                         <td>{{ doctor.department }}</td>
-                        <td><span class="badge bg-{{ doctor.is_available|yesno:'success,danger' }}">{{ doctor.is_available|yesno:'Available, Not Available' }}</span></td
+                        <td><span class="badge bg-{{ doctor.is_available|yesno:'success,danger' }}">{{ doctor.is_available|yesno:'Available, Not Available' }}</span></td>
                         <td>{{ doctor.queue.current_token|default:0 }}</td>
                         <td>
                             <a href="/admin/hospital/doctor/{{ doctor.id }}/change/" class="btn btn-sm btn-secondary me-2">Edit</a>
